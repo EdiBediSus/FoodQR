@@ -1,6 +1,6 @@
-// ATENȚIE: dacă ai deja reguli Firestore pentru alte aplicații în același proiect,
-// NU înlocui tot fișierul. Integrează aceste match-uri în interiorul:
+// Integrează aceste match-uri în interiorul:
 // match /databases/{database}/documents { ... }
+// Nu șterge alte reguli existente din proiectul Firebase.
 
 match /foodqr_products/{productId} {
   allow read: if true;
@@ -9,12 +9,18 @@ match /foodqr_products/{productId} {
     && request.resource.data.name is string
     && request.resource.data.name.size() > 0
     && request.resource.data.name.size() <= 100;
-  allow update, delete: if request.auth != null
+  // Numai creatorul produsului îl poate edita sau șterge.
+  allow update: if request.auth != null
+    && resource.data.creatorUid == request.auth.uid
+    && request.resource.data.creatorUid == resource.data.creatorUid;
+  allow delete: if request.auth != null
     && resource.data.creatorUid == request.auth.uid;
 }
 
 match /foodqr_reviews/{reviewId} {
   allow read: if true;
+  // Fiecare trimitere creează un document separat: sunt permise recenzii multiple
+  // de la același utilizator pentru același produs.
   allow create: if request.auth != null
     && request.resource.data.userId == request.auth.uid
     && request.resource.data.productId is string
@@ -22,7 +28,26 @@ match /foodqr_reviews/{reviewId} {
     && request.resource.data.rating >= 1
     && request.resource.data.rating <= 5
     && request.resource.data.comment is string
-    && request.resource.data.comment.size() <= 1000;
-  allow update, delete: if request.auth != null
+    && request.resource.data.comment.size() <= 1000
+    && (!('imageUrl' in request.resource.data)
+        || (request.resource.data.imageUrl is string
+            && request.resource.data.imageUrl.size() <= 400000));
+  allow update: if request.auth != null
+    && resource.data.userId == request.auth.uid
+    && request.resource.data.userId == resource.data.userId;
+  allow delete: if request.auth != null
+    && resource.data.userId == request.auth.uid;
+}
+
+match /foodqr_favorites/{favoriteId} {
+  allow read: if request.auth != null
+    && resource.data.userId == request.auth.uid;
+  allow create: if request.auth != null
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.productId is string;
+  allow update: if request.auth != null
+    && resource.data.userId == request.auth.uid
+    && request.resource.data.userId == resource.data.userId;
+  allow delete: if request.auth != null
     && resource.data.userId == request.auth.uid;
 }

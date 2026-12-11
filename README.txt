@@ -1,46 +1,57 @@
-FOODQR - STARTER APP (HTML/CSS/JavaScript + Firebase)
+FOODQR - PROIECT EXISTENT (HTML / CSS / JavaScript + Firebase)
 
-FUNCȚII INCLUSE
-- Înregistrare și conectare cu email/parolă.
-- Listă cu produse adăugate recent.
-- Formular pentru adăugarea produselor și informațiilor nutriționale.
-- Încărcarea fotografiei produsului în Firebase Storage.
-- Generarea unui QR unic pentru fiecare produs.
-- Scanarea codurilor QR cu camera telefonului.
-- Pagină publică pentru fiecare produs.
-- Recenzii cu stele; același utilizator poate publica mai multe recenzii pentru același produs.
-- Descărcarea / partajarea QR-ului ca PNG, cu variantă de rezervă pentru APK-uri Android.
-- Copierea imaginii QR (unde browserul permite); dacă nu, se copiază linkul produsului.
-- Distribuire WhatsApp: pe telefoanele compatibile se poate partaja direct fișierul QR; în celelalte cazuri se deschide WhatsApp cu linkul și utilizatorul poate atașa PNG-ul descărcat.
+IMPORTANT
+- Aceasta este o actualizare a proiectului FoodQR existent, nu o aplicație nouă.
+- firebase-config.js și proiectul Firebase existent au fost păstrate neschimbate.
+- Colecțiile existente foodqr_products și foodqr_reviews sunt păstrate.
+- Fotografiile sunt comprimate în browser și salvate ca data URL în Firestore; Firebase Storage nu este folosit de implementarea curentă.
+- Nu șterge și nu redenumi colecțiile existente.
+
+FUNCȚIONALITĂȚI
+- Înregistrare și conectare cu email/parolă prin Firebase Authentication.
+- Listă de produse și pagină publică pentru fiecare produs.
+- Fotografii de produs afișate complet, fără decupare.
+- Scanare QR cu camera telefonului.
+- Mai multe recenzii per utilizator și produs, cu fotografie opțională.
+- Media ratingului și numărul recenziilor sunt calculate din documentele de recenzie.
+- Creatorul unui produs îl poate edita; alt utilizator nu primește butonul de editare, iar Firestore Rules verifică dreptul.
+- Favorite salvate în colecția foodqr_favorites și afișate în profil.
+- Profil cu produsele create, recenziile scrise și produsele favorite.
+- Comparare a două produse pentru calorii, grăsimi, carbohidrați, proteine, fibre și sare.
+- Descărcare QR PNG la rezoluție înaltă și export PDF A4 pentru imprimare.
+- Partajare QR / link și copiere QR unde browserul permite.
 
 1. FIREBASE
-- Creează un proiect Firebase separat pentru FoodQR (recomandat, ca să nu amesteci datele cu EdChat).
-- Adaugă o aplicație Web în Firebase.
-- Copiază configurația din Project settings -> General -> Your apps -> SDK setup and configuration.
-- Deschide firebase-config.js și înlocuiește toate valorile PASTE_... cu valorile tale.
-- Authentication -> Sign-in method -> activează Email/Password.
-- Firestore Database -> Create database.
-- Storage -> Get started / activează Firebase Storage.
+- Configurația existentă este în firebase-config.js. Nu o înlocui cu alt proiect.
+- Authentication -> Sign-in method -> Email/Password trebuie să fie activat.
+- Firestore Database trebuie să fie activ.
+- Configurația web Firebase (apiKey, authDomain, projectId etc.) este destinată aplicației web și nu este o cheie privată de service account.
 
-2. REGULI
-- Firestore Database -> Rules: integrează conținutul din FIRESTORE_RULES.txt în interiorul blocului match /databases/{database}/documents.
-- Dacă proiectul Firebase este nou și nu ai alte reguli, păstrează antetul rules_version = '2'; service cloud.firestore { ... } și adaugă match-urile în interiorul documents.
-- Storage -> Rules: adaugă regulile din STORAGE_RULES.txt.
-- Publicarea regulilor este necesară. Nu folosi reguli allow read, write: if true.
+2. FIRESTORE RULES
+- Deschide Firestore Database -> Rules.
+- Integrează match-urile din FIRESTORE_RULES.txt în interiorul blocului match /databases/{database}/documents.
+- Dacă există deja alte colecții/reguli, păstrează-le. Nu înlocui întregul set de reguli fără să verifici ce mai folosește proiectul.
+- Publică regulile după integrare.
+- Noua colecție foodqr_favorites va fi creată automat la prima adăugare la favorite.
+- Recenziile foto sunt salvate în câmpul imageUrl din foodqr_reviews; recenziile vechi fără acest câmp rămân compatibile.
 
-3. GITHUB PAGES
-- Încarcă index.html, style.css, app.js, firebase-config.js și cele două fișiere de reguli/README în repository.
+3. FIREBASE STORAGE
+- Codul actual stochează imaginile comprimate direct în Firestore, nu în Storage. Fișierul STORAGE_RULES.txt este păstrat pentru referință, dar nu este necesar pentru fluxurile actuale.
+- Nu activa reguli publice de scriere în Storage.
+
+4. GITHUB PAGES
+- Publică index.html, app.js, style.css, firebase-config.js și fișierele de documentație în rădăcina repository-ului.
 - Repository -> Settings -> Pages -> Deploy from a branch -> main -> /(root).
-- Așteaptă publicarea. Aplicația trebuie deschisă prin HTTPS pentru acces la camera telefonului.
-- Linkurile QR folosesc adresa GitHub Pages curentă + ?product=ID. Dacă schimbi domeniul/repository-ul, QR-urile vechi pot să nu mai ducă la noua adresă.
+- Camera necesită HTTPS. Linkurile QR folosesc domeniul și calea curentă + ?product=ID.
 
-4. APK
-- Introdu adresa HTTPS GitHub Pages în HTML-to-APK Builder.
-- Activează permisiunea Camera și accesul la internet în aplicația Android.
-- Testează scanarea pe telefon real. Unele convertoare APK pot limita camera, Clipboard sau partajarea de fișiere; în acel caz folosește descărcarea QR-ului și linkul WhatsApp.
+5. APK / WEBVIEW
+- Încarcă URL-ul HTTPS GitHub Pages în aplicația WebView și permite accesul la internet și cameră.
+- Descărcarea în WebView depinde și de aplicația-convertor: aceasta trebuie să implementeze suportul DownloadListener / descărcări. Codul pornește descărcarea standard prin atributul download; un WebView care blochează descărcările poate necesita configurare în builder.
+- PDF-ul folosește biblioteca jsPDF încărcată prin CDN; este necesară conexiune la internet.
 
-NOTE IMPORTANTE
-- Datele nutriționale și ingredientele sunt introduse de utilizatori; aplicația nu le verifică automat. Pentru o aplicație comercială, adaugă raportare/moderare și o etichetă clară că informațiile sunt furnizate de comunitate.
-- Aplicația permite mai multe recenzii de la același utilizator pentru același produs. Protecția din interfață împiedică apăsările repetate accidentale în timpul publicării; pentru o implementare comercială, adaugă limitare de frecvență și moderare.
-- Imaginile sunt stocate în Firebase Storage, nu ca Base64 în Firestore.
-- Nu publica chei private sau service-account JSON în aplicația web. Firebase web config este publică prin design; securitatea se face cu Authentication și reguli.
+6. NOTE DESPRE DATE ȘI LIMITE
+- Datele nutriționale sunt introduse de utilizatori și nu sunt verificate automat.
+- Pentru imagini, fișierul original poate avea maximum 5 MB și este comprimat înainte de salvare. Documentele Firestore au limită de dimensiune; fotografiile din recenzii sunt comprimate mai agresiv.
+- Lista de pe pagina principală afișează ultimele 50 de produse. Profilul încarcă până la 100 de elemente din fiecare categorie.
+- Media ratingului este calculată pe baza recenziilor returnate (maximum 200 per produs în pagina produsului și cardurile încărcate). Pentru cataloage foarte mari, se recomandă ulterior agregare controlată prin backend.
+- GitHub Pages este hosting static; nu păstra service-account JSON sau chei private în repository.
