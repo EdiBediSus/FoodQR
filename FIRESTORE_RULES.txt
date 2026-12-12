@@ -1,0 +1,128 @@
+// FoodQR - reguli Firestore pentru proiectul existent.
+// Înlocuiește regulile actuale cu acest set DOAR dacă acestea sunt toate colecțiile folosite
+// de aplicație. Dacă proiectul are alte colecții, păstrează și regulile lor.
+// Admin: creează manual foodqr_admins/{UID} din Firebase Console. Nu crea acest document din aplicație.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/foodqr_admins/$(request.auth.uid));
+    }
+    function isApprovedBusiness(uid) {
+      return exists(/databases/$(database)/documents/foodqr_businesses/$(uid))
+        && get(/databases/$(database)/documents/foodqr_businesses/$(uid)).data.status == 'approved';
+    }
+
+    // Documentele admin sunt create manual de proprietarul proiectului Firebase.
+    match /foodqr_admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Cereri private: solicitantul vede doar propria cerere; administratorii pot procesa toate.
+    match /foodqr_business_requests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.companyName is string
+        && request.resource.data.companyName.size() > 1
+        && request.resource.data.companyName.size() <= 120
+        && request.resource.data.contactEmail is string
+        && request.resource.data.description is string
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && resource.data.status != 'approved'
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.status == 'pending');
+      allow delete: if isAdmin();
+    }
+
+    // Profilurile aprobate sunt publice pentru afișarea badge-ului.
+    // Numai administratorul poate crea/aproba sau modifica statutul companiei.
+    match /foodqr_businesses/{uid} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /foodqr_products/{productId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && (
+          !('businessUid' in request.resource.data)
+          || (request.resource.data.businessUid == request.auth.uid
+              && isApprovedBusiness(request.auth.uid))
+        );
+      allow update: if signedIn()
+        && resource.data.creatorUid == request.auth.uid
+        && request.resource.data.creatorUid == resource.data.creatorUid
+        && (
+          (!('businessUid' in resource.data) && !('businessUid' in request.resource.data))
+          || (('businessUid' in resource.data)
+              && request.resource.data.businessUid == resource.data.businessUid
+              && resource.data.businessUid == request.auth.uid
+              && isApprovedBusiness(request.auth.uid))
+        );
+      allow delete: if signedIn()
+        && resource.data.creatorUid == request.auth.uid;
+    }
+
+    match /foodqr_reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.productId is string
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 1000
+        && (!('imageUrl' in request.resource.data)
+            || (request.resource.data.imageUrl is string
+                && request.resource.data.imageUrl.size() <= 400000));
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /foodqr_favorites/{favoriteId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.productId is string;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Numărătoare orientativă: numai utilizatorii conectați pot raporta scanări.
+    match /foodqr_scans/{scanId} {
+      allow create: if signedIn()
+        && request.resource.data.scannerUid == request.auth.uid
+        && request.resource.data.businessUid is string
+        && isApprovedBusiness(request.resource.data.businessUid)
+        && exists(/databases/$(database)/documents/foodqr_products/$(request.resource.data.productId))
+        && get(/databases/$(database)/documents/foodqr_products/$(request.resource.data.productId)).data.businessUid
+             == request.resource.data.businessUid;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.businessUid == request.auth.uid);
+      allow update, delete: if false;
+    }
+  }
+}
