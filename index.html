@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251d">
+  <meta name="description" content="FoodQR - descoperă informațiile și recenziile produselor alimentare prin coduri QR.">
+  <title>FoodQR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <meta name="color-scheme" content="light">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="app.js?v=5">
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js">
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-verified" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.7 2.9-.1 1 2.7 2.4 1.7-.9 2.8.9 2.8-2.4 1.7-1 2.7-2.9-.1L12 21.5l-2.4-1.7-2.9.1-1-2.7-2.4-1.7.9-2.8-.9-2.8 2.4-1.7 1-2.7 2.9.1z" fill="currentColor" stroke="none"/><path d="m8.4 12.2 2.4 2.4 4.8-5" fill="none" stroke="#fff" stroke-width="2.3"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.7 8 9 4.8-1.3 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="FoodQR acasă"><span class="brand-mark">F<span>Q</span></span><span>FoodQR</span></a>
+    <nav class="top-nav" aria-label="Navigare principală"><button class="nav-item top-link selected" data-nav="homeView"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Acasă</button><button class="nav-item top-link" data-nav="scannerView"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg>Scanează</button><button class="nav-item top-link" data-nav="compareView"><svg class="i" aria-hidden="true"><use href="#i-compare"/></svg>Compară</button><button class="nav-item top-link" data-nav="createView"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Creează</button></nav>
+    <div class="top-actions">
+      <button id="authButton" class="button button-primary btn-login">Conectare</button>
+      <div class="user-menu" id="userMenu" hidden>
+        <button class="user-trigger" id="userMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Meniul contului"><span id="userMenuAvatar"></span><span id="userLabel" class="user-label">Neconectat</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div class="menu-panel" id="userMenuPanel" role="menu" hidden>
+          <div class="menu-head" id="menuHead"></div>
+          <button id="profileButton" class="menu-item" role="menuitem" hidden><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Profilul meu</button>
+          <button id="businessPanelButton" class="menu-item" role="menuitem" hidden><svg class="i" aria-hidden="true"><use href="#i-building"/></svg> Panou Business</button>
+          <button id="adminPanelButton" class="menu-item" role="menuitem" hidden><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg> Panou Admin</button>
+          <div class="menu-sep"></div>
+          <button id="menuLogout" class="menu-item danger" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg> Deconectare</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <div class="hero-copy"><span class="eyebrow"><span class="pulse"></span> INFORMAȚII MAI CLARE DESPRE ALIMENTE</span><h1>Scanează. <em>Descoperă.</em><br> Alege informat.</h1><p>Scanează codul QR de pe ambalaj sau creează o pagină pentru un produs alimentar.</p>
+          <div class="hero-buttons"><button class="button button-primary" id="openScanner"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg> Scanează un cod</button><button class="button button-light" id="openCreate"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Creează un produs</button></div>
+        </div>
+        <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="food-card"><div class="food-emoji">🥑</div><div class="food-card-line"></div><div class="food-card-line short"></div><svg class="i mini-qr" aria-hidden="true"><use href="#i-qr"/></svg><span class="food-tag">Știi ce alegi</span></div><span class="float float-leaf">✳</span><span class="float float-dot">●</span></div>
+      </div>
+      <section class="section-head"><div><span class="eyebrow dark">COMUNITATEA FOODQR</span><h2>Produse adăugate recent</h2></div><button class="text-button" id="refreshProducts"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Reîncarcă</button></section>
+      <div class="search-bar"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="productSearch" type="search" placeholder="Caută după nume sau marcă..." autocomplete="off" enterkeyhint="search" aria-label="Caută produse"><button class="search-clear" id="clearSearch" hidden aria-label="Șterge căutarea"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <p class="search-status" id="searchStatus" hidden></p>
+      <div id="productsGrid" class="products-grid"><div class="empty-state"><span class="loader"></span><p>Se încarcă produsele...</p></div></div>
+      <div class="load-more" id="loadMoreWrap" hidden><button class="button button-light" id="loadMoreProducts">Arată mai multe produse</button></div>
+    </section>
+
+    <section id="scannerView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div class="page-heading"><span class="eyebrow dark">SCANARE RAPIDĂ</span><h1>Scanează codul QR</h1><p>Îndreaptă camera telefonului spre codul de pe ambalaj.</p></div>
+      <div class="scanner-panel"><div id="reader"></div><div class="scanner-help">Permite accesul la cameră dacă telefonul îl solicită.</div><button class="button button-light full" id="stopScanner">Oprește camera</button></div>
+      <p id="scanMessage" class="notice"></p>
+    </section>
+
+    <section id="createView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div class="page-heading"><span class="eyebrow dark">ADAUGĂ ÎN COMUNITATE</span><h1 id="createHeading">Creează un produs</h1><p>Produsele pot fi publicate de companiile partenere FoodQR aprobate. Dacă ai un cont normal, poți solicita statutul Business.</p></div>
+      <form id="productForm" class="form-card">
+        <div class="form-grid">
+          <label class="field">Numele alimentului *<input name="name" required maxlength="100" placeholder="Ex. Iaurt natural"></label>
+          <label class="field">Marca / producător<input name="brand" maxlength="100" placeholder="Ex. Marca produsului"></label>
+          <label class="field full-field">Descriere<textarea name="description" rows="3" maxlength="1200" placeholder="Descriere scurtă a produsului"></textarea></label>
+          <label class="field full-field">Ingrediente<textarea name="ingredients" rows="3" maxlength="3000" placeholder="Lista ingredientelor de pe ambalaj"></textarea></label>
+          <label class="field full-field">Alergeni<input name="allergens" maxlength="500" placeholder="Ex. Lapte, gluten, arahide sau nespecificat"></label>
+          <div class="field full-field"><span class="field-title">Valori nutriționale (per 100 g / 100 ml)</span><div class="nutrition-grid">
+            <label>Calorii (kcal)<input name="calories" inputmode="decimal" placeholder="0"></label><label>Grăsimi (g)<input name="fat" inputmode="decimal" placeholder="0"></label><label>Carbohidrați (g)<input name="carbs" inputmode="decimal" placeholder="0"></label><label>Proteine (g)<input name="protein" inputmode="decimal" placeholder="0"></label><label>Fibre (g)<input name="fiber" inputmode="decimal" placeholder="0"></label><label>Sare (g)<input name="salt" inputmode="decimal" placeholder="0"></label>
+          </div></div>
+          <label class="field full-field">Fotografie produs<input name="image" id="productImage" type="file" accept="image/*"><span class="field-hint">Imaginea este opțională. Recomandat: JPG sau PNG, sub 5 MB.</span><div id="productImagePreview" class="image-preview" hidden><img id="productImagePreviewImg" alt="Previzualizare fotografie produs"><span>Așa va apărea fotografia în FoodQR. Imaginea este încadrată complet, fără decuparea produsului.</span></div></label>
+        </div>
+        <label class="check-row"><input type="checkbox" required><span>Confirm că informațiile introduse reflectă ambalajul produsului și înțeleg că pot fi raportate.</span></label>
+        <button class="button button-primary full" type="submit" id="saveProduct">Salvează produsul și generează QR</button><p id="createMessage" class="notice"></p>
+      </form>
+    </section>
+
+    <section id="productView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi la produse</button><div id="productDetails"></div>
+    </section>
+
+    <section id="compareView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div class="page-heading"><span class="eyebrow dark">ALEGERE INFORMATĂ</span><h1>Compară produse</h1><p>Selectează două produse pentru a compara valorile nutriționale per 100 g / 100 ml.</p></div>
+      <div class="form-card"><div class="form-grid"><label class="field">Primul produs<select id="compareProductA"><option value="">Alege produsul</option></select></label><label class="field">Al doilea produs<select id="compareProductB"><option value="">Alege produsul</option></select></label></div><button id="runCompare" class="button button-primary" style="margin-top:18px">Compară produsele</button><div id="compareResults" class="compare-results"></div></div>
+    </section>
+
+    <section id="profileView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div class="profile-hero"><div class="profile-cover"></div><div class="profile-main"><div class="avatar-wrap" id="profileAvatar"></div><div class="profile-id"><h1 id="profileName"></h1><p id="profileEmail" class="profile-sub"></p><p id="profileJoined" class="profile-meta"></p></div><div class="profile-actions"><button class="button button-primary" id="editProfileBtn"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg> Editează profilul</button><button class="button button-light" id="viewPublicProfile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Profil public</button></div></div><div class="profile-stats" id="profileStats"></div></div>
+      <section class="detail-section profile-section"><h3>Produsele mele</h3><div id="myProducts" class="products-grid"></div></section>
+      <section class="detail-section profile-section"><h3>Recenziile mele</h3><div id="myReviews"></div></section>
+      <section class="detail-section profile-section"><h3>Produse favorite</h3><div id="myFavorites" class="products-grid"></div></section>
+      <section id="businessEntry" class="detail-section profile-section" hidden>
+        <h3>FoodQR Business</h3>
+        <p>Contul tău poate folosi în continuare toate funcțiile pentru consumatori.</p>
+        <button class="button button-primary" id="openBusinessDashboard">Deschide panoul Business</button>
+      </section>
+      <section id="businessApplyEntry" class="detail-section profile-section" hidden>
+        <h3>Devino partener FoodQR</h3>
+        <p>Poți solicita verificarea unei companii. Funcțiile Business se activează doar după aprobare.</p>
+        <button class="button button-light" id="openBusinessApplication">Solicită statut Business</button>
+        <p id="businessRequestStatus" class="notice"></p>
+      </section>
+    </section>
+
+    <section id="userView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div id="userDetails"></div>
+    </section>
+
+    <section id="businessApplyView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button>
+      <div class="page-heading"><span class="eyebrow dark">FOODQR PARTENERI</span><h1>Solicită un cont Business</h1><p>Completează datele companiei. Cererea va fi verificată înainte de activare.</p></div>
+      <p id="businessApplicationStatus" class="notice"></p>
+      <form id="businessApplyForm" class="form-card">
+        <div class="form-grid">
+          <label class="field">Numele companiei *<input name="companyName" required maxlength="120" placeholder="Ex. Producător alimentar SRL"></label>
+          <label class="field">CUI (opțional)<input name="cui" maxlength="30" placeholder="RO..."></label>
+          <label class="field">Email de contact *<input name="contactEmail" type="email" required maxlength="120" placeholder="contact@companie.ro"></label>
+          <label class="field">Telefon de contact<input name="phone" maxlength="30" placeholder="07xx xxx xxx"></label>
+          <label class="field full-field">Website (opțional)<input name="website" type="url" maxlength="200" placeholder="https://..."></label>
+          <label class="field full-field">Descrierea companiei *<textarea name="description" rows="4" required maxlength="1000" placeholder="Ce produse realizați și ce ar trebui să știe consumatorii?"></textarea></label>
+        </div>
+        <p class="field-hint">Trimite doar date de contact profesionale. Nu introduce parole sau date personale care nu sunt necesare.</p>
+        <button class="button button-primary full" type="submit">Trimite cererea spre verificare</button><p id="businessApplyMessage" class="notice"></p>
+      </form>
+    </section>
+
+    <section id="businessView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button>
+      <div class="page-heading"><span class="eyebrow dark">SPAȚIU PRIVAT</span><h1>Panou Business</h1><p id="businessDashboardSubtitle">Gestionează prezența companiei în FoodQR.</p></div>
+      <div class="business-summary-grid">
+        <div class="business-stat"><span>Produse publicate</span><b id="businessProductCount">—</b></div>
+        <div class="business-stat"><span>Recenzii primite</span><b id="businessReviewCount">—</b></div>
+        <div class="business-stat"><span>Scanări înregistrate*</span><b id="businessScanCount">—</b></div>
+      </div>
+      <p class="field-hint">* Scanările sunt numărate orientativ doar când un utilizator conectat scanează codul din aplicație. Nu reprezintă statistici auditate.</p>
+      <section class="detail-section"><h3>Produsele companiei</h3><p class="field-hint">Adaugă un produs din butonul „Creează” sau editează produsele existente.</p><div id="businessProducts" class="products-grid"></div></section>
+      <section class="detail-section"><h3>Recenzii despre produsele companiei</h3><div id="businessReviews"></div></section>
+      <section class="detail-section"><h3>Profilul companiei</h3><div id="businessCompanyInfo"></div></section>
+    </section>
+
+    <section id="adminView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button>
+      <div class="page-heading"><span class="eyebrow dark">ADMINISTRARE</span><h1>Cereri de parteneriat</h1><p>Doar administratorii autorizați pot aproba sau respinge companii.</p></div>
+      <div id="adminRequests"></div>
+      <div class="page-heading" style="margin-top:40px"><span class="eyebrow dark">MODERARE</span><h1>Raportări</h1><p>Conținut raportat de utilizatori. Poți șterge conținutul sau închide raportarea.</p></div>
+      <div id="adminReports"></div>
+    </section>
+
+    <section id="authView" class="view">
+      <button class="back-button" data-home><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg> Înapoi</button><div class="auth-card"><div class="brand-mark large">F<span>Q</span></div><span class="eyebrow dark">BINE AI VENIT LA FOODQR</span><h1 id="authTitle">Conectează-te</h1><p>Ai nevoie de un cont pentru a adăuga produse și recenzii.</p>
+        <form id="authForm"><label class="field">Email<input name="email" type="email" required autocomplete="email" placeholder="nume@email.com"></label><label class="field">Parolă<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 caractere"></label><label class="field" id="nameField" hidden>Numele tău<input name="displayName" maxlength="50" placeholder="Cum te numești?"></label><button class="button button-primary full" id="authSubmit">Conectare</button></form><button class="text-button full-text" id="toggleAuth">Nu ai cont? Creează unul</button><p id="authMessage" class="notice"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav"><button class="nav-item selected" data-nav="homeView"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Acasă</button><button class="nav-item" data-nav="scannerView"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg>Scanează</button><button class="nav-item" data-nav="compareView"><svg class="i" aria-hidden="true"><use href="#i-compare"/></svg>Compară</button><button class="nav-item" data-nav="profileView"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</button><button class="nav-item" data-nav="createView"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Creează</button></nav>
+  <div id="modalLayer" class="modal-layer" hidden><div class="modal-card"><button class="modal-close" id="closeModal" aria-label="Închide">×</button><div id="modalContent"></div></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js?v=5"></script>
+</body>
+</html>
