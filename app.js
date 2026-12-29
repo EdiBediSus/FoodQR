@@ -6,6 +6,37 @@ import { firebaseConfig } from './firebase-config.js';
 const $ = id => document.getElementById(id);
 const configReady = firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.apiKey !== 'PASTE_API_KEY_HERE' && firebaseConfig.projectId !== 'PASTE_PROJECT_ID';
 let auth, db, currentUser = null, currentBusiness = null, currentBusinessRequest = null, isFoodQrAdmin = false, scanner = null, authMode = 'login', currentProduct = null, reviewSubmitting = false, editProductId = null;
+
+let pendingFcmToken = null;
+
+async function saveFcmTokenForUser(token) {
+  if (!currentUser || !db || !token) return;
+
+  try {
+    await setDoc(
+      doc(db, 'foodqr_fcm_tokens', currentUser.uid),
+      {
+        token: token,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    console.log('FoodQR FCM token registered.');
+  } catch (error) {
+    console.error('Could not register FoodQR FCM token:', error);
+  }
+}
+
+window.receiveFoodQRToken = function(token) {
+  if (typeof token !== 'string' || !token) return;
+
+  pendingFcmToken = token;
+
+  if (currentUser) {
+    saveFcmTokenForUser(token);
+  }
+};
 const productsGrid = $('productsGrid');
 
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -85,7 +116,7 @@ function imageMarkup(url,alt,cls=''){return url?`<img class="${cls}" src="${safe
 if(!configReady){productsGrid.innerHTML='<div class="empty-state"><b>Conectează Firebase pentru a începe.</b><p>Deschide firebase-config.js și verifică setările proiectului Firebase.</p></div>';}
 else{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-  onAuthStateChanged(auth,user=>{currentUser=user;currentBusiness=null;currentBusinessRequest=null;isFoodQrAdmin=false;favMap=null;$('userLabel').textContent=user?(user.displayName||user.email):'Neconectat';$('authButton').hidden=!!user;$('userMenu').hidden=!user;paintUserMenu();$('profileButton').hidden=!user;['businessPanelButton','adminPanelButton','businessEntry','businessApplyEntry'].forEach(id=>$(id).hidden=true);if(!user&&PROTECTED_VIEWS.includes(currentView))showView('homeView');Promise.all([refreshAccountAccess(),loadProducts(),loadFavorites(),ensureOwnProfile()]).then(()=>{if(currentView==='productView'&&currentProduct)renderProduct(currentReviews);});});
+  onAuthStateChanged(auth,user=>{currentUser=user;if(user&&pendingFcmToken)saveFcmTokenForUser(pendingFcmToken);currentBusiness=null;currentBusinessRequest=null;isFoodQrAdmin=false;favMap=null;$('userLabel').textContent=user?(user.displayName||user.email):'Neconectat';$('authButton').hidden=!!user;$('userMenu').hidden=!user;paintUserMenu();$('profileButton').hidden=!user;['businessPanelButton','adminPanelButton','businessEntry','businessApplyEntry'].forEach(id=>$(id).hidden=true);if(!user&&PROTECTED_VIEWS.includes(currentView))showView('homeView');Promise.all([refreshAccountAccess(),loadProducts(),loadFavorites(),ensureOwnProfile()]).then(()=>{if(currentView==='productView'&&currentProduct)renderProduct(currentReviews);});});
 }
 
 $('authButton').addEventListener('click',async()=>{if(currentUser){await signOut(auth);toast('Te-ai deconectat.');}else showView('authView');});
